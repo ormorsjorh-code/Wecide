@@ -16,3 +16,10 @@ The repository is being initialized. See [the implementation plan](docs/IMPLEMEN
 
 ## Security
 Do not commit API keys, passwords, signing keys, or other secrets.
+
+
+## Run the interface preview
+
+Open `index.html` in a browser, or enable GitHub Pages for this repository. The interface is a local UI preview: module toggles and settings are stored in browser localStorage. They do not automatically control Minecraft.
+
+See [the module catalogue and implementation plan](docs/IMPLEMENTATION.md).
