@@ -1,0 +1,23 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "WECIDE Bedrock",
+    "description": "WECIDE utility HUD and settings for Minecraft Bedrock",
+    "uuid": "8c2f0f7a-6c8b-4b6d-9f4d-6a1e2d9c7101",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "b7d93e4a-9c2f-4d18-8a2f-5e7b1c3d9042",
+      "version": [1, 0, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.11.0" },
+    { "module_name": "@minecraft/server-ui", "version": "2.3.0" }
+  ]
+}
