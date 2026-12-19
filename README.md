@@ -23,3 +23,17 @@ Do not commit API keys, passwords, signing keys, or other secrets.
 Open `index.html` in a browser, or enable GitHub Pages for this repository. The interface is a local UI preview: module toggles and settings are stored in browser localStorage. They do not automatically control Minecraft.
 
 See [the module catalogue and implementation plan](docs/IMPLEMENTATION.md).
+
+
+## Bedrock pack (initial supported scope)
+
+The `bedrock-pack/` directory contains a Script API behavior pack source. It currently provides:
+- compass-opened WECIDE menu;
+- actionbar HUD with coordinates, direction, health, hunger, armor count and active-effect count;
+- player equipment durability summary and active effect timers in a form;
+- per-player persisted HUD toggles and reset;
+- low-health notification.
+
+Import the generated `.mcpack` from the GitHub Actions artifact named **WECIDE-Bedrock-mcpack**. Enable the behavior pack for a world and activate the required Script API modules if Minecraft prompts for them.
+
+**Compatibility note:** the pack targets the declared Bedrock Script API dependency versions. It has not yet been verified in a live Minecraft 26.70 world. It does not inject into Minecraft or implement auto-attacks, ESP through walls, reach changes, hitbox changes, or other unsupported client modifications. The web ClickGUI is currently a separate local interface preview; its toggles do not control the pack.
