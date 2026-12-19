@@ -73,6 +73,74 @@ function makeHud(player, s) {
   if (s.speed) out.push("§aBPS " + speed(player).toFixed(1));
   player.onScreenDisplay.setActionBar(out.join(" §8| "));
 }
+
+// WECIDE capability catalogue: unsupported Java-client features are visible but never fake-enabled.
+const capabilityCatalogue = {
+  Combat: [
+    ["KillAura / Attack Aura", "unavailable", "Bedrock Script API cannot safely automate player combat."],
+    ["Trigger", "unavailable", "No supported crosshair-target attack hook."],
+    ["Aimbot / BowAimbot", "unavailable", "No supported camera-control and target prediction API."],
+    ["Criticals / Reach / HitBox / BlockHit", "unavailable", "Requires unsupported combat or hitbox hooks."],
+    ["AntiBot", "unavailable", "No access to server anti-cheat internals."],
+    ["Regen / Velocity / NoPush", "unavailable", "Cannot override server-authoritative health or knockback."],
+    ["Nearby Players", "available", "Lists visible online players and approximate distance."]
+  ],
+  Movement: [
+    ["Fly / Phase / ClickTP / NoFall", "unavailable", "Requires movement or damage overrides not exposed by the pack API."],
+    ["Speed / Step / AirJump / WaterJump", "unavailable", "Cannot reliably override server-authoritative movement."],
+    ["Sprint Status", "partial", "Status display only; no forced movement."],
+    ["Coordinates / Direction / BPS", "available", "Read-only movement HUD."],
+    ["Waypoints", "planned", "Saved coordinate markers are planned for a later update."]
+  ],
+  Visuals: [
+    ["ESP through walls / Box ESP / Health ESP", "unavailable", "No arbitrary render or through-wall overlay API."],
+    ["Item ESP / NameTags", "partial", "Only information exposed by supported entity APIs; no custom render overlay."],
+    ["Fog / FOV / particles / custom skins", "unavailable", "Client renderer settings are not exposed to a behavior pack."],
+    ["Armor / Durability / Effects HUD", "available", "Read-only player status HUD."]
+  ],
+  Player: [
+    ["Auto Eat / Auto Potion", "unavailable", "No safe supported inventory-use automation in this pack."],
+    ["Health / Hunger / Equipment", "available", "Read-only player information."],
+    ["Inventory Manager", "partial", "Inventory summary only; no automatic rearrangement."]
+  ],
+  World: [
+    ["Nuker", "unavailable", "No automated area block destruction."],
+    ["Biome / Dimension / Time", "partial", "Availability depends on the world and API version."],
+    ["World coordinates", "available", "Read-only coordinates."]
+  ],
+  Misc: [
+    ["Auto Clicker", "unavailable", "No input automation API."],
+    ["Display / HUD settings", "available", "Pack menu and actionbar display settings."],
+    ["FPS / Ping", "unavailable", "Not exposed by the behavior-pack API."]
+  ]
+};
+function capabilityStatus(status) {
+  if (status === "available") return "§aAVAILABLE";
+  if (status === "partial") return "§ePARTIAL";
+  if (status === "planned") return "§bPLANNED";
+  return "§cUNAVAILABLE";
+}
+function capabilityMenu(player, category) {
+  const items = capabilityCatalogue[category] || [];
+  const body = items.map(([name, status, detail]) =>
+    capabilityStatus(status) + " §f" + name + "\n§7" + detail
+  ).join("\n\n");
+  new ActionFormData().title("§5WECIDE • " + category).body(body || "Нет модулей")
+    .button("§7Назад").show(player).then(r => { if (!r.canceled) mainMenu(player); }).catch(() => {});
+}
+function mainMenu(player) {
+  new ActionFormData().title("§5WECIDE • Modules")
+    .body("§7Статус возможностей для Bedrock Script API")
+    .button("Combat").button("Movement").button("Visuals")
+    .button("Player").button("World").button("Misc").button("Назад к HUD")
+    .show(player).then(r => {
+      if (r.canceled) return;
+      const categories = ["Combat", "Movement", "Visuals", "Player", "World", "Misc"];
+      if (r.selection < categories.length) capabilityMenu(player, categories[r.selection]);
+      else menu(player);
+    }).catch(() => {});
+}
+
 function menu(player) {
   const s = readSettings(player);
   new ActionFormData().title("§5WECIDE").body("§7Bedrock utility HUD\n§8Открой меню компасом")
@@ -80,6 +148,7 @@ function menu(player) {
     .button("§dНастройки HUD")
     .button("§bЭкипировка и эффекты")
     .button("§eИгроки рядом")
+    .button("§5Все модули и статусы")
     .button("§cСброс настроек")
     .show(player).then(r => {
       if (r.canceled) return;
@@ -87,7 +156,8 @@ function menu(player) {
       else if (r.selection === 1) settings(player);
       else if (r.selection === 2) info(player);
       else if (r.selection === 3) playersNearby(player);
-      else if (r.selection === 4) { writeSettings(player, { ...defaults }); tell(player, "Настройки сброшены"); }
+      else if (r.selection === 4) mainMenu(player);
+      else if (r.selection === 5) { writeSettings(player, { ...defaults }); tell(player, "Настройки сброшены"); }
     }).catch(() => {});
 }
 function settings(player) {
